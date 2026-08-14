@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced MCQ Quiz - Riders to the Sea</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 12px;
+        }
+        .quiz-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .timer-bar {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 14px;
+            color: #d9534f;
+            background: #fff0f0;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            border: 1px solid #fbc1c1;
+        }
+        .question-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1c1e21;
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 1.5px solid #e4e6eb;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 14px;
+            text-align: left;
+            color: #050505;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .option-btn:active {
+            background-color: #e4e6eb;
+        }
+        .option-btn.selected {
+            background-color: #e7f3ff;
+            border-color: #1877f2;
+            color: #1877f2;
+            font-weight: 600;
+        }
+        .action-btn {
+            margin-top: 20px;
+            width: 100%;
+            background-color: #42b72a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .action-btn:active {
+            background-color: #36a420;
+        }
+        .score-container {
+            text-align: center;
+            padding: 20px 10px;
+        }
+        .score-container h2 {
+            font-size: 22px;
+            color: #1c1e21;
+            margin-bottom: 10px;
+        }
+        .score-container p {
+            font-size: 18px;
+            color: #606770;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card" id="quiz-card">
+    <div class="timer-bar">
+        <span id="q-timer">Question: 30s</span>
+        <span id="total-timer">Total: 15:30</span>
+    </div>
+
+    <div class="question-text" id="question-text">Loading question...</div>
+    <div class="options-group" id="options-group"></div>
+
+    <button class="action-btn" onclick="submitAndNext()">Next Question</button>
+</div>
+
+<script>
+    const quizData = [
+        { q: "According to Nora's reported speech, what were the two men doing before the cocks crowed?", options: ["Fishing for mackerel", "Rowing round with poteen", "Searching for drift wood", "Guarding the northern shore"], ans: 1 },
+        { q: "Where specifically were the men passing when the body was caught by an oar?", options: ["The southern rocks", "The Bay of Gregory", "The black cliffs of the north", "The cliffs of Galway"], ans: 2 },
+        { q: "Why was the knot on the bundle described as impossible to loosen in a week?", options: ["It was a sailor's double hitch", "The string was perished with salt water and tied in a black knot", "It was covered in hardened sea algae", "It was made of thick hemp rope"], ans: 1 },
+        { q: "Who originally sold the knife to Cathleen and Nora?", options: ["Eamon", "The man who said it was seven days' walk to Donegal", "A trader from Galway", "A sea captain from the north"], ans: 1 },
+        { q: "How far away is Donegal according to the man who sold the knife, if set off walking from the rocks beyond?", options: ["Three days", "Five days", "Seven days", "Nine days"], ans: 2 },
+        { q: "What initial item does Cathleen remove from the opened bundle?", options: ["A bit of an old shirt", "A piece of a sleeve", "A bit of a stocking", "A woollen scarf"], ans: 2 },
+        { q: "Why did Cathleen claim Bartley put Michael's shirt on in the morning?", options: ["His own was damaged during work", "His own shirt was heavy with salt in it", "He wanted to look respectable for Galway", "He could not find his own coat"], ans: 1 },
+        { q: "Cathleen suggests that the flannel might not be uniquely Michael's because great rolls of it are sold where?", options: ["In Donegal market", "In the shops of Galway", "At the Connemara fair", "By the northern merchants"], ans: 1 },
+        { q: "What detail makes Nora initially certain that the stocking in the bundle belonged to Michael?", options: ["The color of the wool", "She put up three score stitches and dropped four", "The pattern on the heel", "A red thread sewn at the top"], ans: 1 },
+        { q: "How many total stitches did Nora originally cast on when knitting the stocking?", options: ["Forty stitches", "Fifty stitches", "Three score stitches (60)", "Four score stitches (80)"], ans: 2 },
+        { q: "Which exact stocking of the pair was found in the bundle according to Nora?", options: ["The first one of the second pair", "The second one of the third pair", "The first one of the third pair", "The second one of the fourth pair"], ans: 1 },
+        { q: "Cathleen laments that Michael is floating to the far north with no one to keen him except:", options: ["The sea gulls", "The black hags that do be flying on the sea", "The cold northern wind", "The solitary fishermen"], ans: 1 },
+        { q: "Which two specific objects are described as all that is left of a man who was 'a great rower and fisher'?", options: ["A broken oar and a cap", "A bit of an old shirt and a plain stocking", "A knife and a piece of rope", "A woollen belt and a boot"], ans: 1 },
+        { q: "Where do Nora and Cathleen hide the bundle when they hear Maurya approaching?", options: ["Under the kitchen table", "In a hole in the chimney corner", "Behind the spinning-wheel", "Under the turf heap"], ans: 1 },
+        { q: "What task does Cathleen immediately return to when Maurya enters the house?", options: ["Kneading bread", "The spinning-wheel", "Sweeping the hearth", "Folding clothes"], ans: 1 },
+        { q: "Why does Cathleen instruct Nora to keep her back to the door?", options: ["So Maurya won't notice her crying", "So the light will not be on her", "To hide the hole in the chimney", "To block the cold draft"], ans: 1 },
+        { q: "What object was still in Maurya's hand when she entered without looking at the girls?", options: ["Her rosary beads", "The cloth with the bread", "A piece of white board", "Her folded shawl"], ans: 1 },
+        { q: "What does Maurya do when Cathleen asks, 'You didn't give him his bit of bread?'", options: ["She drops the cloth on the floor", "She begins to keen softly without turning round", "She speaks in a loud, angry voice", "She sits by the door and cries"], ans: 1 },
+        { q: "What horse is Bartley riding as seen by Cathleen over the green head?", options: ["The gray pony", "The red mare", "The black colt", "The white gelding"], ans: 1 },
+        { q: "What animal is described as riding directly behind Bartley?", options: ["The red mare", "The gray pony", "A black donkey", "A white horse"], ans: 1 },
+        { q: "Who did Maurya evoke when describing the vision as the 'fearfulest thing' seen?", options: ["Bride Dara seeing the dead man with the child in his arms", "The priest at the chapel door", "Eamon on the sea cliffs", "Cathleen at the spinning-wheel"], ans: 0 },
+        { q: "In Maurya's vision, what was Michael wearing as he rode upon the gray pony?", options: ["A salt-stained shroud", "Fine clothes on him, and new shoes on his feet", "His old working tunic", "A torn woollen shirt"], ans: 1 },
+        { q: "What happened when Maurya tried to say 'God speed you' to Bartley?", options: ["He rode away without hearing", "Something choked the words in her throat", "The wind blew her voice away", "Cathleen interrupted her"], ans: 1 },
+        { q: "What greeting did Bartley offer to Maurya as he passed quickly?", options: ["'God save you, mother'", "'The blessing of God on you'", "'Farewell till evening'", "'Keep safe by the fire'"], ans: 1 },
+        { q: "Who informed Nora that 'the Almighty God wouldn't leave her destitute with no son living'?", options: ["The old priest", "The young priest", "Eamon", "Bride Dara"], ans: 1 },
+        { q: "Whom does Maurya ask to call in to make her a good coffin?", options: ["Bartley", "Eamon", "Shawn", "Stephen"], ans: 1 },
+        { q: "From what wood does Maurya request her coffin to be made?", options: ["Oak planks", "The white boards", "Driftwood from the north", "Pine boards"], ans: 1 },
+        { q: "How many total men (husband, husband's father, and sons) does Maurya state she lost in that house?", options: ["Six men", "Seven men", "Eight men", "Nine men"], ans: 2 },
+        { q: "Where were Stephen and Shawn lost during the great wind?", options: ["In the black cliffs of the north", "In the Bay of Gregory of the Golden Mouth", "Near Galway harbor", "Off the rocks of Donegal"], ans: 1 },
+        { q: "How were the bodies of Stephen and Shawn brought back to the house?", options: ["In two separate coffins", "Carried up on the one plank, and in by that door", "Drawn on a cart by the gray pony", "Wrapped in sailcloth by the neighbors"], ans: 1 }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let selectedOption = -1;
+    let questionSeconds = 30;
+    let totalSeconds = 930; // 15 mins 30 secs
+    let qTimer, tTimer;
+
+    function init() {
+        tTimer = setInterval(tickTotalTimer, 1000);
+        displayQuestion();
+    }
+
+    function displayQuestion() {
+        if (currentIndex >= quizData.length) {
+            endQuiz("Quiz Completed!");
+            return;
+        }
+
+        clearInterval(qTimer);
+        questionSeconds = 30;
+        selectedOption = -1;
+        document.getElementById('q-timer').innerText = `Question: ${questionSeconds}s`;
+
+        const q = quizData[currentIndex];
+        document.getElementById('question-text').innerText = `Q${currentIndex + 1}. ${q.q}`;
+
+        const container = document.getElementById('options-group');
+        container.innerHTML = '';
+
+        q.options.forEach((optText, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = optText;
+            btn.onclick = () => markOption(i, btn);
+            container.appendChild(btn);
+        });
+
+        qTimer = setInterval(tickQuestionTimer, 1000);
+    }
+
+    function markOption(index, element) {
+        selectedOption = index;
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        element.classList.add('selected');
+    }
+
+    function tickQuestionTimer() {
+        questionSeconds--;
+        document.getElementById('q-timer').innerText = `Question: ${questionSeconds}s`;
+        if (questionSeconds <= 0) {
+            submitAndNext();
+        }
+    }
+
+    function tickTotalTimer() {
+        totalSeconds--;
+        let m = Math.floor(totalSeconds / 60);
+        let s = totalSeconds % 60;
+        document.getElementById('total-timer').innerText = `Total: ${m}:${s < 10 ? '0' : ''}${s}`;
+
+        if (totalSeconds <= 0) {
+            endQuiz("Time Up! (15m 30s elapsed)");
+        }
+    }
+
+    function submitAndNext() {
+        if (selectedOption === quizData[currentIndex].ans) {
+            score++;
+        }
+        currentIndex++;
+        displayQuestion();
+    }
+
+    function endQuiz(message) {
+        clearInterval(qTimer);
+        clearInterval(tTimer);
+        document.getElementById('quiz-card').innerHTML = `
+            <div class="score-container">
+                <h2>${message}</h2>
+                <p>Your Final Score: <strong>${score} / ${quizData.length}</strong></p>
+            </div>
+        `;
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+  </html>
+  
